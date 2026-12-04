@@ -1,0 +1,11 @@
+<html><head><title>Gemini</title></head><body>
+<div class="conversation selected"><div class="conversation-title">Integrals</div></div>
+<infinite-scroller>
+<user-query><div class="query-text"><p class="query-text-line">What is ∫x dx? 日本語も</p></div></user-query>
+<model-response><message-content><div class="markdown"><p>It equals <span class="math-inline" data-math="\frac{x^2}{2} + C">x²/2 + C</span>.</p>
+<div class="math-block" data-math="\int x\,dx = \frac{x^2}{2}+C"></div>
+<code-block><div class="code-block-decoration"><span>Python</span><button>copy</button></div><pre><code data-test-id="code-content" role="text">import sympy as sp
+x = sp.symbols('x')
+print(sp.integrate(x, x))</code></pre></code-block>
+</div></message-content></model-response>
+</infinite-scroller></body></html>

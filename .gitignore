@@ -1,0 +1,4 @@
+node_modules/
+tests/results.json
+*.zip
+.DS_Store

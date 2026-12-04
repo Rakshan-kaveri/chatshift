@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=380">
+  <title>Baton</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#06B6D4"/></linearGradient></defs>
+      <rect width="64" height="64" rx="16" fill="#111A2E"/>
+      <rect x="13" y="28" width="38" height="9" rx="4.5" transform="rotate(-35 32 32.5)" fill="url(#lg)"/>
+      <circle cx="18" cy="44" r="5" fill="#6366F1"/><circle cx="46" cy="21" r="5" fill="#06B6D4"/>
+    </svg>
+    <div class="brand">
+      <div class="name">Baton</div>
+      <div class="tag">Pass your AI chat on. Local, instant, zero-cloud.</div>
+    </div>
+  </header>
+
+  <!-- Loading -->
+  <section id="state-loading" class="card center">
+    <div class="spinner" aria-hidden="true"></div>
+    <p class="muted">Reading this chat…</p>
+  </section>
+
+  <!-- Unsupported site -->
+  <section id="state-unsupported" class="card center" hidden>
+    <svg class="empty-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 10h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <h2>Open an AI chat to start</h2>
+    <p class="muted">Baton works on ChatGPT, Claude, Gemini, Perplexity, DeepSeek, Grok, Copilot, Le Chat, Qwen and Meta AI.</p>
+    <div id="platform-chips" class="chips"></div>
+  </section>
+
+  <!-- Error -->
+  <section id="state-error" class="card center" hidden>
+    <h2>Couldn’t read this chat</h2>
+    <p id="error-text" class="muted"></p>
+    <button id="btn-retry" class="btn ghost">Try again</button>
+  </section>
+
+  <!-- Ready -->
+  <main id="state-ready" hidden>
+    <section class="card status">
+      <div class="row">
+        <span id="badge" class="badge"><span class="dot"></span><span id="badge-name">ChatGPT</span></span>
+        <span id="count" class="count">0 messages found</span>
+      </div>
+      <div id="chat-title" class="chat-title"></div>
+      <div id="warn-streaming" class="warn" hidden>
+        <strong>Answer still generating.</strong> Wait for it to finish, or
+        <button id="btn-partial" class="link">export current text</button>.
+      </div>
+      <div id="warn-incomplete" class="warn info" hidden>
+        Earlier turns may not be loaded yet.
+        <button id="btn-load-earlier" class="link">Load earlier messages</button>
+        or scroll up in the chat and <button id="btn-rescan" class="link">Rescan</button>.
+      </div>
+    </section>
+
+    <section class="actions">
+      <button class="btn primary" id="btn-md" data-export>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" /></svg>
+        <span>Download Markdown</span><kbd>.md</kbd>
+      </button>
+      <button class="btn" id="btn-pdf" data-export>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5" /></svg>
+        <span>Export clean PDF</span><kbd>PDF</kbd>
+      </button>
+      <button class="btn" id="btn-notion" data-export>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h9a2 2 0 0 1 2 2v12M5 8h9a2 2 0 0 1 2 2v10H7a2 2 0 0 1-2-2z" /></svg>
+        <span>Copy for Notion</span><kbd>Rich</kbd>
+      </button>
+      <button class="btn" id="btn-zip" data-export>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM12 4v2m0 2v2m0 2v2m-2 2h4v3h-4z" /></svg>
+        <span>Download all</span><kbd>.zip</kbd>
+      </button>
+    </section>
+
+    <section class="card handoff">
+      <div class="h-title">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h13m0 0-5-5m5 5-5 5M20 5v14" /></svg>
+        Hit a limit? Continue on
+      </div>
+      <div class="h-row">
+        <select id="sel-target" aria-label="Continue on"></select>
+        <select id="sel-mode" aria-label="How much context">
+          <option value="compact">Compact</option>
+          <option value="full">Full transcript</option>
+          <option value="recent">Last 4 turns</option>
+        </select>
+      </div>
+      <div class="h-row">
+        <span id="tokens" class="muted small">≈ 0 tokens</span>
+        <button id="btn-handoff" class="btn grad" data-export>Open &amp; paste</button>
+      </div>
+      <p class="muted small">Opens a new chat and fills the message box. You press Send.</p>
+    </section>
+
+    <button id="btn-select" class="btn ghost wide">Select messages, redact &amp; code files…</button>
+
+    <section class="toggles" aria-label="Export options">
+      <label class="toggle"><input type="checkbox" id="opt-user"><span class="sw"></span>Include my prompts</label>
+      <label class="toggle"><input type="checkbox" id="opt-meta"><span class="sw"></span>Timestamps &amp; metadata header</label>
+      <label class="toggle"><input type="checkbox" id="opt-num"><span class="sw"></span>Numbered turn headers</label>
+    </section>
+  </main>
+
+  <script src="../shared/platforms.js"></script>
+  <script src="../shared/render.js"></script>
+  <script src="../shared/zip.js"></script>
+  <script src="../shared/bridge.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

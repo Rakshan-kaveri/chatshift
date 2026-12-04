@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Baton · Review &amp; export</title>
+  <link rel="stylesheet" href="../print/print.css">
+  <link rel="stylesheet" href="review.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand"><img src="../shared/logo.svg" alt="" width="26" height="26"><b>Baton</b><span id="src-badge" class="badge"></span></div>
+    <input id="title" class="title-input" aria-label="Export title" placeholder="Export title">
+    <div class="bar-actions">
+      <button class="btn" id="x-md" data-needs-sel>Markdown</button>
+      <button class="btn" id="x-pdf" data-needs-sel>PDF preview</button>
+      <button class="btn" id="x-notion" data-needs-sel>Copy for Notion</button>
+      <button class="btn grad" id="x-zip" data-needs-sel>Download all .zip</button>
+    </div>
+  </header>
+
+  <div id="banner-stream" class="banner warn" hidden>
+    <b>Answer still generating.</b> The last reply may be cut off.
+    <button class="link" id="b-partial">Export current text</button> or wait and <button class="link" id="b-rescan2">Rescan</button>.
+  </div>
+  <div id="banner-incomplete" class="banner info" hidden>
+    Earlier turns may not be loaded in the original tab.
+    <button class="link" id="b-load">Load earlier messages</button> or scroll up there and <button class="link" id="b-rescan">Rescan</button>.
+  </div>
+
+  <div class="layout">
+    <aside class="side">
+      <div class="side-head">
+        <div id="sel-count" class="sel-count" aria-live="polite">0 of 0 messages selected</div>
+        <div class="quick">
+          <button class="chip" id="q-all">Select all</button>
+          <button class="chip" id="q-clear">Clear</button>
+          <button class="chip" id="q-latest">Latest answer</button>
+          <button class="chip" id="q-lastqa">Last Q&amp;A</button>
+          <button class="chip" id="q-answers">Answers only</button>
+        </div>
+        <p class="tip">Tip: Shift-click to select a range. ⧉ selects a question with its answer.</p>
+      </div>
+      <ol id="list" class="list" aria-label="Messages"></ol>
+
+      <details class="panel" id="redact-panel">
+        <summary>Review &amp; redact</summary>
+        <label class="row"><input type="checkbox" id="r-emails"> Replace email addresses</label>
+        <label class="row"><input type="checkbox" id="r-phones"> Replace phone numbers</label>
+        <label class="row"><input type="checkbox" id="r-keys"> Replace API keys &amp; tokens</label>
+        <label class="row"><input type="checkbox" id="r-url"> Hide the original chat URL</label>
+        <div class="custom">
+          <div class="custom-row">
+            <input id="r-find" placeholder="Find text (e.g. my name)" aria-label="Find text">
+            <input id="r-rep" placeholder="Replace with" aria-label="Replace with" value="[redacted]">
+            <button class="btn small" id="r-add">Add</button>
+          </div>
+          <ul id="r-list" class="r-list"></ul>
+        </div>
+        <p class="tip">Applied to the exported text itself, so a hidden value can’t reappear when someone copies from the PDF.</p>
+      </details>
+
+      <details class="panel">
+        <summary>Options</summary>
+        <label class="row"><input type="checkbox" id="o-user"> Include my prompts</label>
+        <label class="row"><input type="checkbox" id="o-meta"> Timestamps &amp; metadata header</label>
+        <label class="row"><input type="checkbox" id="o-num"> Numbered turn headers</label>
+      </details>
+    </aside>
+
+    <section class="main">
+      <nav class="tabs" role="tablist">
+        <button role="tab" class="tab active" data-tab="preview" aria-selected="true">Preview</button>
+        <button role="tab" class="tab" data-tab="code" aria-selected="false">Code files <span id="code-count" class="pill">0</span></button>
+        <button role="tab" class="tab" data-tab="handoff" aria-selected="false">Continue on another AI</button>
+      </nav>
+
+      <div class="tabpane" id="pane-preview">
+        <div class="paper-wrap"><main id="preview" class="page"></main></div>
+      </div>
+
+      <div class="tabpane" id="pane-code" hidden>
+        <div class="code-head">
+          <p id="code-summary" class="muted"></p>
+          <button class="btn grad" id="code-zip">Download all as ZIP</button>
+        </div>
+        <ul id="code-list" class="code-list"></ul>
+      </div>
+
+      <div class="tabpane" id="pane-handoff" hidden>
+        <div class="handoff-grid">
+          <label>Continue on <select id="h-target"></select></label>
+          <label>Context
+            <select id="h-mode">
+              <option value="compact">Compact: all my prompts, trimmed answers, latest code</option>
+              <option value="full">Full transcript</option>
+              <option value="recent">Recent turns only</option>
+            </select>
+          </label>
+          <label id="h-turns-wrap">Turns <input id="h-turns" type="number" min="1" max="50" value="4"></label>
+        </div>
+        <textarea id="h-text" spellcheck="false" aria-label="Handoff prompt"></textarea>
+        <div class="handoff-foot">
+          <span id="h-tokens" class="muted"></span>
+          <button class="btn" id="h-copy" data-needs-sel>Copy prompt</button>
+          <button class="btn grad" id="h-go" data-needs-sel>Open &amp; paste</button>
+        </div>
+        <p class="tip">Baton opens a fresh chat and fills the message box. Nothing is sent until you press Send. You can edit the prompt above first.</p>
+      </div>
+    </section>
+  </div>
+
+  <script src="../shared/platforms.js"></script>
+  <script src="../shared/render.js"></script>
+  <script src="../shared/zip.js"></script>
+  <script src="../shared/bridge.js"></script>
+  <script src="review.js"></script>
+</body>
+</html>
