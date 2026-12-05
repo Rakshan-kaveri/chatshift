@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html><head><title>Web Tech Exam Topics - ChatGPT</title>
+<style>html,body{margin:0;height:100%} #scroller{height:100vh;overflow-y:auto} .turn{padding:8px;border-bottom:1px solid #ccc}</style></head>
+<body>
+<!-- Mimics signed-in ChatGPT (Dec 2026): only turns near the viewport are in the page,
+     older turns load in batches of 10 when the reader reaches the top. -->
+<div id="scroller"><div id="spacer" style="position:relative"></div></div>
+<script>
+const TOTAL = 40, BATCH = 10, H = 900;           // each turn is 900px tall
+let loadedFrom = TOTAL - BATCH;                    // only the newest 10 turns at first
+const sc = document.getElementById('scroller'), sp = document.getElementById('spacer');
+function turnHtml(i) {
+  return `<div class="turn" data-content-search-turn-key="t${i}" style="position:absolute;left:0;right:0;top:${(i - loadedFrom) * H}px;height:${H - 20}px">
+    <div data-accepted-prompt-id="p${i}"><div data-user-message-bubble="true"><div>Question number ${i + 1}</div></div></div>
+    <div data-chatgpt-assistant-response="" data-chatgpt-search-message-ids="r${i}"><div data-response-body="r${i}"><p>Answer number ${i + 1}</p>${i % 7 === 0 ? `<pre><code class="language-python">print(${i})</code></pre>` : ''}</div></div>
+  </div>`;
+}
+function render() {
+  sp.style.height = (TOTAL - loadedFrom) * H + 'px';
+  const first = Math.max(loadedFrom, loadedFrom + Math.floor(sc.scrollTop / H) - 1);
+  const last = Math.min(TOTAL - 1, loadedFrom + Math.floor((sc.scrollTop + sc.clientHeight) / H) + 1);
+  let html = '';
+  for (let i = first; i <= last; i++) html += turnHtml(i);
+  sp.innerHTML = html;
+}
+let loading = false;
+sc.addEventListener('scroll', () => {
+  render();
+  if (sc.scrollTop < 50 && loadedFrom > 0 && !loading) {
+    loading = true;
+    setTimeout(() => {                              // older batch arrives a bit later
+      const added = Math.min(BATCH, loadedFrom);
+      loadedFrom -= added;
+      sc.scrollTop += added * H;                      // keep the reader's place, like ChatGPT
+      render(); loading = false;
+    }, 300);
+  }
+});
+render();
+sc.scrollTop = sc.scrollHeight;                     // opens at the newest message
+render();
+</script>
+</body></html>

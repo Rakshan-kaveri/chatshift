@@ -356,20 +356,46 @@
     return blocks(clone, { root: clone, citationSel: platform && platform.citation });
   }
 
-  function msgId(el, i) {
-    return el.getAttribute('data-message-id') || ('m' + i);
+  /* Attributes sites use for a message's own id. Stable ids let a scroll sweep merge
+     the same turn seen twice instead of counting it again. */
+  const ID_ATTRS = ['data-message-id', 'data-accepted-prompt-id', 'data-response-body', 'data-chatgpt-search-message-ids',
+    'data-chatgpt-selection-message-id', 'data-content-search-unit-key', 'data-turn-id', 'data-msg-id'];
+
+  function msgId(el, role, blocks) {
+    for (const a of ID_ATTRS) {
+      const v = el.getAttribute(a) || (el.querySelector('[' + a + ']') || { getAttribute: () => null }).getAttribute(a);
+      if (v) return role[0] + ':' + v.split(/[\s,]/)[0];
+    }
+    if (el.id && /\d/.test(el.id)) return role[0] + ':' + el.id;
+    // No id on the page: fall back to a hash of the content.
+    const str = role + JSON.stringify(blocks).slice(0, 4000);
+    let h = 5381;
+    for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+    return role[0] + ':h' + (h >>> 0).toString(36);
   }
 
   function capture(doc, platform, opts) {
     opts = opts || {};
     const P = platform || {};
     const G = (root.BatonPlatforms && root.BatonPlatforms.GENERIC) || { user: [], assistant: [] };
+    const items = messageItems(doc, P, G);
+    return buildCapture(doc, P, items, opts);
+  }
+
+  /** The page elements that hold turns, in reading order (used by capture and by the scroll sweep). */
+  function messageItems(doc, P, G) {
+    P = P || {};
+    G = G || (root.BatonPlatforms && root.BatonPlatforms.GENERIC) || { user: [], assistant: [] };
     const scan = scanRoleAttrs(doc);
     const uniq = arr => Array.from(new Set(arr));
     const users = uniq(collect(doc, P.user).concat(collect(doc, G.user), scan.user));
     const assts = uniq(collect(doc, P.assistant).concat(collect(doc, G.assistant), scan.assistant));
 
-    const junk = el => !!el.closest('nav, aside, form, textarea, [contenteditable="true"], [role="dialog"], [role="navigation"]');
+    // Not turns: sidebars, the composer, dialogs, and screen-reader-only labels such as
+    // ChatGPT's hidden "You said:" / "ChatGPT said:" headings.
+    const SR_ONLY = /(^|\s)(sr-only|visually-hidden|screen-reader-only)(\s|$)/;
+    const junk = el => !!el.closest('nav, aside, form, textarea, [contenteditable="true"], [role="dialog"], [role="navigation"]') ||
+      SR_ONLY.test(cls(el)) || /^\s*[\w .-]{1,24} said:/i.test((el.textContent || '').slice(0, 40)) && (el.textContent || '').trim().length < 48;
     let items = users.map(el => ({ el, role: 'user' })).concat(assts.map(el => ({ el, role: 'assistant' })))
       .filter(it => !junk(it.el));
     // Drop elements nested inside another captured element of the same role (wrapper duplicates).
@@ -377,8 +403,12 @@
     // A user bubble nested inside an assistant container (or vice versa) keeps the innermost.
     items = items.filter(a => !items.some(b => b !== a && a.el.contains(b.el) && b.role !== a.role));
     items.sort((a, b) => (a.el.compareDocumentPosition(b.el) & 4) ? -1 : 1);
+    return items;
+  }
 
+  function buildCapture(doc, P, items, opts) {
     const messages = [];
+    const usedIds = new Map();
     let lastKey = '';
     items.forEach((it, i) => {
       const contentEl = q(it.el, (P.content || {})[it.role]) || it.el;
@@ -386,10 +416,13 @@
       const b = plain ? plainBlocks(contentEl) : richBlocks(contentEl, P);
       if (!b.length) return;
       const timeEl = it.el.querySelector('time[datetime]');
-      const msg = { id: msgId(it.el, i), role: it.role, blocks: b, time: timeEl ? timeEl.getAttribute('datetime') : null };
+      const msg = { id: msgId(it.el, it.role, b), role: it.role, blocks: b, time: timeEl ? timeEl.getAttribute('datetime') : null };
       const key = it.role + '|' + JSON.stringify(b).slice(0, 2000);
       if (key === lastKey) return; // duplicate turn rendered twice
       lastKey = key;
+      const seen = usedIds.get(msg.id) || 0;
+      usedIds.set(msg.id, seen + 1);
+      if (seen) msg.id += '#' + (seen + 1); // two identical prompts ("continue") stay separate
       messages.push(msg);
     });
 
@@ -431,7 +464,7 @@
       .replace(/^(New chat|Sign in.*|Log in.*)$/i, 'Untitled chat') || 'Untitled chat';
   }
 
-  const api = { capture, blocks, codeText, rawText, safeHref, NOISE };
+  const api = { capture, messageItems, blocks, codeText, rawText, safeHref, NOISE, cleanTitle };
   root.BatonExtract = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

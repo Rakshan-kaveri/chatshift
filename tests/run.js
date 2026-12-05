@@ -51,6 +51,18 @@ test('Perplexity live layout (Dec 2026): turns, timestamp stripped, data-attribu
   assert(!md.includes('+1') && !md.includes('+3'));
 });
 
+test('ChatGPT signed-in layout: hidden "You said:" headings are not counted as messages', () => {
+  const { JSDOM } = require('jsdom');
+  const turn = (i) => `<div data-content-search-turn-key="t${i}"><h4 class="sr-only m-0" data-conversation-role="user">You said:You</h4>
+    <div data-accepted-prompt-id="p${i}"><div data-user-message-bubble="true"><div>question ${i}</div></div></div>
+    <h4 class="sr-only m-0" data-conversation-role="assistant" tabindex="-1">ChatGPT said:ChatGPT</h4>
+    <div data-chatgpt-assistant-response="" data-chatgpt-search-message-ids="r${i}"><div data-response-body="r${i}"><p>answer ${i}</p><button>Copy</button></div></div></div>`;
+  const d = new JSDOM('<main>' + turn(1) + turn(2) + '</main>', { url: 'https://chatgpt.com/c/x', runScripts: 'outside-only' });
+  d.window.eval(fs.readFileSync('ext/shared/platforms.js', 'utf8')); d.window.eval(fs.readFileSync('ext/shared/extract.js', 'utf8'));
+  const cap = d.window.BatonExtract.capture(d.window.document, d.window.BatonPlatforms.detectPlatform('https://chatgpt.com/c/x'));
+  assert.deepStrictEqual(plain(cap.messages.map(m => m.role + ':' + m.id)), ['user:u:p1', 'assistant:a:r1', 'user:u:p2', 'assistant:a:r2']);
+});
+
 test('Generic role-attribute scan finds turns on an unknown layout', () => {
   const { JSDOM } = require('jsdom');
   const d = new JSDOM('<div data-turn-role="user"><p>q1</p></div><div data-turn-role="assistant"><p>a1</p></div><div data-sender="human">q2</div><div data-sender="ai"><p>a2</p></div>', { url: 'https://chat.qwen.ai/c/1', runScripts: 'outside-only' });
@@ -77,7 +89,7 @@ let zipPath;
 test('One reply with Java, Python and C produces three separate files', () => {
   const { w, cap } = load('chatgpt.html', 'https://chatgpt.com/c/abc');
   const R = w.BatonRender;
-  const doc = R.prepare(cap, { selectedIds: ['a1'], now: NOW });
+  const doc = R.prepare(cap, { selectedIds: ['a:a1'], now: NOW });
   const files = R.codeFiles(doc.messages);
   assert.deepStrictEqual(plain(files.map(f => f.name)), ['HelloWorld.java', 'snippet-01.py', 'snippet-02.c']);
   const zip = w.BatonZip.makeZip(files.map(f => ({ name: f.name, data: f.text })), NOW);
@@ -105,7 +117,7 @@ test('Filenames: explicit name comment wins, duplicates resolved, unknown langua
 test('Selecting one answer exports only that answer and its cited sources (MD, PDF HTML, clipboard)', () => {
   const { w, cap } = load('chatgpt.html', 'https://chatgpt.com/c/abc');
   const R = w.BatonRender;
-  const doc = R.prepare(cap, { selectedIds: ['a2'], now: NOW });
+  const doc = R.prepare(cap, { selectedIds: ['a:a2'], now: NOW });
   const md = R.toMarkdown(doc, {});
   const html = R.toHTML(doc, {});
   const notion = R.toNotion(doc, {});
@@ -135,7 +147,7 @@ test('Repeated citations to the same URL share one number; numbering restarts fo
 test('Code with <script>, & and triple backticks survives export character-for-character', () => {
   const { w, cap } = load('chatgpt.html', 'https://chatgpt.com/c/abc');
   const R = w.BatonRender;
-  const doc = R.prepare(cap, { selectedIds: ['a2'], now: NOW });
+  const doc = R.prepare(cap, { selectedIds: ['a:a2'], now: NOW });
   const original = '<script>alert("x & y")</script>\n```js\nconsole.log(\'fence inside\')\n```\n&amp; stays literal';
   const code = doc.messages[0].blocks.find(b => b.t === 'code');
   assert.strictEqual(code.text, original);

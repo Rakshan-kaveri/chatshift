@@ -31,7 +31,7 @@
     state.platform = state.tab && detectPlatform(state.tab.url || '');
     if (!state.platform && state.tab && !state.tab.url) {
       try {
-        const r = await chrome.tabs.sendMessage(state.tab.id, { type: 'baton:capture' });
+        const r = await chrome.tabs.sendMessage(state.tab.id, { type: 'baton:capture', quick: true });
         if (r && r.ok) { state.platform = detectPlatform(r.capture.url); state.capture = state.platform ? r.capture : null; }
       } catch (e) { /* not a supported page */ }
     }
@@ -41,7 +41,7 @@
     if (!byId(t) || t === state.platform.id) t = PLATFORMS.find(p => p.id !== state.platform.id).id;
     state.target = t;
     renderTargets();
-    if (state.capture) render(); else await scan(false);
+    await scan(false);
   }
 
   function tile(p, opts) {
@@ -119,8 +119,18 @@
 
   /* ---------------- capture ---------------- */
 
+  // Live progress while Baton scrolls through a long chat.
+  chrome.runtime.onMessage.addListener(msg => {
+    if (!msg || msg.type !== 'baton:progress' || !state.busy) return;
+    $('load-bar').style.width = Math.max(3, msg.pct) + '%';
+    $('load-text').textContent = msg.phase === 'older' ? 'Loading older messages…'
+      : `Reading the whole chat: ${plural(msg.count, 'message')} so far`;
+  });
+
   async function scan(loadEarlier) {
-    if (!state.capture) show('loading');
+    $('load-bar').style.width = '3%';
+    $('load-text').textContent = 'Reading this chat…';
+    show('loading');
     setBusy(true);
     try {
       state.capture = await B.captureTab(state.tab.id, { loadEarlier });

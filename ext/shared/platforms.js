@@ -14,14 +14,16 @@
       hosts: ['chatgpt.com', 'chat.openai.com'],
       newChat: 'https://chatgpt.com/',
       color: '#10A37F',
-      user: ['li[data-message-role="user"]', '[data-message-role="user"]', '[data-message-author-role="user"]'],
-      assistant: ['li[data-message-role="assistant"]', '[data-message-role="assistant"]', '[data-message-author-role="assistant"]'],
+      // signed-in (Dec 2026): [data-accepted-prompt-id] / [data-chatgpt-assistant-response]
+      // signed-out (Dec 2026): li[data-message-role]; older: [data-message-author-role]
+      user: ['[data-accepted-prompt-id]', 'li[data-message-role="user"]', '[data-message-role="user"]', '[data-message-author-role="user"]'],
+      assistant: ['[data-chatgpt-assistant-response]', 'li[data-message-role="assistant"]', '[data-message-role="assistant"]', '[data-message-author-role="assistant"]'],
       content: {
         user: ['[data-user-message-bubble]', '[data-user-message-copy]', '.whitespace-pre-wrap', '[data-message-content]'],
-        assistant: ['[data-assistant-markdown-root]', '[data-assistant-markdown]', '.markdown', '.prose', '[data-message-content]']
+        assistant: ['[data-response-body]', '[data-assistant-markdown-root]', '[data-assistant-markdown]', '.markdown', '.prose', '[data-message-content]']
       },
       userPlain: true,
-      streaming: ['li[data-message-role="assistant"]:not([data-message-complete])', 'button[data-testid="stop-button"]', 'button[aria-label="Stop streaming"]', 'button[aria-label="Stop generating"]', '.result-streaming'],
+      streaming: ['[data-talvt-turn-state]:not([data-talvt-turn-state="complete"])', 'li[data-message-role="assistant"]:not([data-message-complete])', 'button[data-testid="stop-button"]', 'button[aria-label="Stop streaming"]', 'button[aria-label="Stop generating"]', '.result-streaming'],
       scroller: ['ol[data-conversation-transcript]', 'main [class*="overflow-y-auto"]', 'main'],
       title: ['nav a[aria-current="page"]', 'nav [data-active] a', 'title'],
       composer: ['#prompt-textarea', 'textarea[name="prompt"]', 'textarea[aria-label*="ChatGPT" i]', 'div[contenteditable="true"].ProseMirror', 'textarea[name="prompt-textarea"]', 'form textarea'],

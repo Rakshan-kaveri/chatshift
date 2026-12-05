@@ -19,7 +19,7 @@ function makeChrome(capture, store) {
       async sendMessage(id, msg) { return msg.type === 'baton:ping' ? { ok: true } : { ok: true, capture: JSON.parse(JSON.stringify(capture)) }; },
       async create(o) { log.created.push(o.url); return { id: 99 }; }
     },
-    runtime: { getURL: p => 'chrome-extension://baton/' + p, async sendMessage(m) { log.runtime.push(m); return { ok: true }; } },
+    runtime: { getURL: p => 'chrome-extension://baton/' + p, async sendMessage(m) { log.runtime.push(m); return { ok: true }; }, onMessage: { addListener(fn) { log.listeners = (log.listeners || []).concat(fn); } } },
     scripting: { async executeScript() { return []; } }
   };
   return { chrome, log };
@@ -160,7 +160,7 @@ module.exports = async function (test) {
   });
 
   await atest('Print preview: renders selection, A4/Letter switch, no auto-print in review flow', async () => {
-    const store = { local: {}, session: { 'capture:p1': { capture: cap, settings: {}, selectedIds: ['a2'], autoPrint: false } } };
+    const store = { local: {}, session: { 'capture:p1': { capture: cap, settings: {}, selectedIds: ['a:a2'], autoPrint: false } } };
     const pr = await openPage('print/print.html', 'p1', cap, store);
     await sleep(50);
     assert.deepStrictEqual(pr.errors, []);

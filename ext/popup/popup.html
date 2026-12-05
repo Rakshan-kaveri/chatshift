@@ -22,9 +22,14 @@
 
   <!-- Loading -->
   <section id="state-loading" class="sheet loading" aria-busy="true">
-    <div class="sk sk-lane"></div>
-    <div class="sk sk-line"></div>
-    <div class="sk sk-line short"></div>
+    <div class="lane reading" aria-hidden="true">
+      <span class="dot"></span>
+      <div class="track"><span class="baton"></span></div>
+      <span class="dot ghost"></span>
+    </div>
+    <p id="load-text" class="load-text" aria-live="polite">Reading this chat…</p>
+    <div class="meter"><span id="load-bar"></span></div>
+    <p class="muted small">Baton scrolls through long chats to read every message, then returns you to where you were. You can close this; it keeps reading.</p>
   </section>
 
   <!-- Not on a chat -->

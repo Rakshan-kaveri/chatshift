@@ -46,40 +46,115 @@
     return s ? scrollableAncestor(s) : document.scrollingElement;
   }
 
-  /** Scroll to the top until no more turns load (or ~30 s pass). */
-  async function loadEarlier(onProgress) {
+  function progress(phase, pct, count) {
+    try { chrome.runtime.sendMessage({ type: 'baton:progress', phase, pct, count }).catch(() => {}); } catch (e) { /* popup closed */ }
+  }
+
+  // Two animation frames, or 120 ms if the tab is in the background (frames pause there).
+  const frame = () => Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), sleep(120)]);
+
+  /* The last full read, reused while the chat hasn't changed. */
+  let cache = null;
+
+  /**
+   * Read the whole conversation, even on sites that only keep the turns near the
+   * scroll position on the page (signed-in ChatGPT does this, and loads older turns
+   * in batches when you reach the top).
+   *  1. scroll to the top until no more older turns load;
+   *  2. jump past everything on the page, collecting each turn once (merged by id);
+   *  3. put the reader back where they were.
+   */
+  async function sweep() {
     const P = platform();
-    if (!P) return capture(document, null);
+    const quick = capture(document, P);
+    if (!P) return quick;
     const scroller = findScroller(P);
-    const startTop = scroller.scrollTop;
-    let lastCount = -1, stable = 0;
-    const started = Date.now();
-    while (Date.now() - started < 30000) {
-      scroller.scrollTop = 0;
-      scroller.dispatchEvent(new Event('scroll'));
-      await sleep(900);
-      const n = capture(document, P).messages.length;
-      if (onProgress) onProgress(n);
-      if (n === lastCount && scroller.scrollTop <= 2) { if (++stable >= 3) break; } else stable = 0;
-      lastCount = n;
+    if (!scroller || scroller.scrollHeight <= scroller.clientHeight * 1.15) { cache = null; return quick; }
+
+    const lastQuick = quick.messages[quick.messages.length - 1];
+    if (cache && cache.url === location.href && lastQuick && cache.lastId === lastQuick.id && Date.now() - cache.at < 15 * 60 * 1000) {
+      return Object.assign({}, cache.capture, { streaming: quick.streaming, fromCache: true });
     }
-    const result = capture(document, P);
-    // Return the user to where they were reading.
-    scroller.scrollTop = startTop || scroller.scrollHeight;
-    result.loadedEarlier = true;
+
+    const fromBottom = scroller.scrollHeight - scroller.scrollTop;
+    const startedAt = Date.now();
+
+    // 1. Older turns
+    // Done only when the page stopped growing AND is still at the very top: sites move the
+    // scroll position down when an older batch arrives, to keep the reader's place.
+    let lastH = -1, stable = 0;
+    while (Date.now() - startedAt < 45000) {
+      scroller.scrollTop = 0;
+      await sleep(450);
+      const atTop = scroller.scrollTop <= 2;
+      if (atTop && scroller.scrollHeight === lastH) { if (++stable >= (document.hidden ? 5 : 3)) break; } else stable = 0;
+      lastH = scroller.scrollHeight;
+      progress('older', 0, 0);
+    }
+    scroller.scrollTop = 0;
+    await frame();
+
+    // 2. Walk down
+    const byId = new Map();
+    let top = null, last = null;
+    const add = () => {
+      const cap = capture(document, P);
+      if (!top && cap.messages.length) top = cap;
+      last = cap;
+      for (const m of cap.messages) {
+        const prev = byId.get(m.id);
+        if (!prev || JSON.stringify(m.blocks).length > JSON.stringify(prev.blocks).length) byId.set(m.id, m);
+      }
+    };
+    for (let guard = 0; guard < 3000 && Date.now() - startedAt < 180000; guard++) {
+      add();
+      const max = scroller.scrollHeight - scroller.clientHeight;
+      progress('reading', Math.min(99, Math.round(scroller.scrollTop / Math.max(1, max) * 100)), byId.size);
+      if (scroller.scrollTop >= max - 4) break;
+      // Jump to just above the bottom of the last turn on the page: nothing between is skipped.
+      const items = window.BatonExtract.messageItems(document, P);
+      let next = scroller.scrollTop + scroller.clientHeight * 0.8;
+      if (items.length) {
+        const base = scroller.getBoundingClientRect().top;
+        const r = items[items.length - 1].el.getBoundingClientRect();
+        next = Math.max(next, scroller.scrollTop + (r.bottom - base) - 40);
+      }
+      scroller.scrollTop = Math.min(max, next);
+      await frame();
+      await sleep(60);
+    }
+    await frame();
+    await sleep(150);
+    add();
+
+    // 3. Back to where the reader was (measured from the bottom, since older turns may have loaded above)
+    scroller.scrollTop = scroller.scrollHeight - fromBottom;
+
+    const messages = Array.from(byId.values());
+    const result = Object.assign({}, last || quick, {
+      messages,
+      title: (top || last || quick).title, // read at the top, where the first prompt is on screen
+      swept: true,
+      possiblyIncomplete: !!(messages[0] && messages[0].role === 'assistant')
+    });
+    const lastMsg = messages[messages.length - 1];
+    cache = lastMsg ? { url: location.href, lastId: lastMsg.id, at: Date.now(), capture: result } : null;
+    progress('done', 100, messages.length);
     return result;
   }
 
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (!msg || typeof msg.type !== 'string' || !msg.type.startsWith('baton:')) return false;
     if (msg.type === 'baton:ping') { sendResponse({ ok: true }); return false; }
-    if (msg.type === 'baton:capture') {
+    if (msg.type === 'baton:capture' && msg.quick) {
       try { sendResponse({ ok: true, capture: capture(document, platform()) }); }
       catch (e) { sendResponse({ ok: false, error: String(e && e.message || e) }); }
       return false;
     }
-    if (msg.type === 'baton:loadEarlier') {
-      loadEarlier().then(c => sendResponse({ ok: true, capture: c }))
+    if (msg.type === 'baton:capture' || msg.type === 'baton:loadEarlier') {
+      // One sweep at a time, even if the popup and review tab ask together.
+      const run = window.__batonSweep || (window.__batonSweep = sweep().finally(() => { window.__batonSweep = null; }));
+      run.then(c => sendResponse({ ok: true, capture: c }))
         .catch(e => sendResponse({ ok: false, error: String(e && e.message || e) }));
       return true;
     }

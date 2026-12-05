@@ -108,7 +108,9 @@ Run the tests with `npm install jsdom@24 && node tests/run.js`. For the browser 
 | Export disabled when the selection is empty | ✅ |
 | Redaction reaches Markdown, preview/PDF and the handoff prompt | ✅ |
 | Handoff opens a new chat and fills the box without sending | ✅ (textarea composer, in Chrome) |
-| Total | **26/26 automated tests + Chrome run passing** |
+| Total | **27/27 automated tests + Chrome runs passing** |
+
+**Long chats.** Signed-in ChatGPT keeps only the 2–3 turns near your scroll position on the page and loads older turns in batches when you reach the top. To read the whole chat, Baton scrolls to the top until no more older turns load, then jumps through the chat collecting each turn once (matched up by message id), and returns you to where you were. The popup shows a live “Reading the whole chat: N messages so far” count. The read keeps going if you close the popup, and the result is reused until the chat changes. Checked on a real signed-in chat of 72 turns (144 messages): every turn found. `tests/e2e-virtual.js` checks this against a page that behaves the same way (80/80 messages, in order, reading position kept).
 
 **Live sites, checked 4 Dec 2026 in a real browser (signed out):**
 
