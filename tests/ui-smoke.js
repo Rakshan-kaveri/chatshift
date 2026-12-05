@@ -71,6 +71,12 @@ module.exports = async function (test) {
     assert.deepStrictEqual(p.errors, []);
     assert(!p.$('state-ready').hidden, 'not ready');
     assert.strictEqual(p.$('badge-name').textContent, 'ChatGPT');
+    assert.strictEqual(p.w.document.documentElement.dataset.theme, 'dark', 'dark should be the default');
+    p.$('theme-btn').click(); await sleep(20);
+    assert.strictEqual(p.w.document.documentElement.dataset.theme, 'light');
+    assert.strictEqual(store.local.settings.theme, 'light', 'theme choice not saved');
+    p.$('theme-btn').click(); await sleep(20);
+    assert.strictEqual(store.local.settings.theme, 'dark');
     assert.strictEqual(p.$('count').textContent, '4 messages found');
     assert.strictEqual(p.$('code-fact').textContent, '4 code files');
     assert(!p.$('warn-streaming').hidden && p.$('btn-md').disabled, 'streaming gate missing');

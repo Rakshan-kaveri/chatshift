@@ -14,18 +14,16 @@
   --to: #D97757;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #141A23;
-    --surface: #1C2431;
-    --ink: #E8ECF2;
-    --muted: #95A0B2;
-    --line: #2C3646;
-    --warn-bg: #2E2914;
-    --warn-line: #6B5A1C;
-    --focus: #7C9BFF;
-    color-scheme: dark;
-  }
+:root[data-theme="dark"] {
+  --paper: #141A23;
+  --surface: #1C2431;
+  --ink: #E8ECF2;
+  --muted: #95A0B2;
+  --line: #2C3646;
+  --warn-bg: #2E2914;
+  --warn-line: #6B5A1C;
+  --focus: #7C9BFF;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -50,8 +48,13 @@ h1, h2, p { margin: 0; }
 
 /* ---------- header ---------- */
 .top { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-.logo { border-radius: 7px; }
+.logo { border-radius: 7px; box-shadow: 0 0 0 1px var(--line); }
 .wordmark { font-weight: 750; font-size: 15px; letter-spacing: -0.02em; margin-right: auto; }
+.theme-btn { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 0; }
+.theme-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.theme-btn .sun { display: none; }
+:root[data-theme="dark"] .theme-btn .sun { display: block; }
+:root[data-theme="dark"] .theme-btn .moon { display: none; }
 .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
 .seg button { border: 0; background: none; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--muted); }
 .seg button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
@@ -109,7 +112,7 @@ h1, h2, p { margin: 0; }
   width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
   font-size: 12px; font-weight: 800; color: #fff; background: var(--c, #888);
 }
-@media (prefers-color-scheme: dark) { .tile .mono { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); } }
+:root[data-theme="dark"] .tile .mono { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); }
 .tile:hover { border-color: color-mix(in srgb, var(--c) 55%, var(--line)); }
 .tile[aria-checked="true"] { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); background: color-mix(in srgb, var(--c) 9%, var(--surface)); }
 .tile .same { font-size: 9.5px; font-weight: 600; color: var(--muted); }

@@ -373,6 +373,7 @@
 
   /* ---------------- boot ---------------- */
 
+  B.initTheme();
   const P = byId(st.capture.platform);
   $('src-badge').textContent = (P ? P.name : st.capture.platformName);
   if (P) { $('src-badge').style.borderColor = P.color; }

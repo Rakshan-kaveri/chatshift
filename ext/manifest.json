@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Baton – AI Chat Export & Handoff",
   "short_name": "Baton",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Export ChatGPT, Claude, Gemini, Perplexity & more to Markdown, PDF, Notion or ZIP — or continue the chat on another AI. 100% local.",
   "minimum_chrome_version": "110",
   "icons": {

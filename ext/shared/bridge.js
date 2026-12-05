@@ -9,6 +9,7 @@
     includeMeta: true,
     numbered: false,
     pageSize: 'A4',
+    theme: 'dark',
     uiMode: 'simple',
     handoffMode: 'smart',
     handoffTarget: 'claude',
@@ -125,6 +126,21 @@
     el._t = setTimeout(() => { el.className = 'toast'; }, 3200);
   }
 
+  /** Dark by default; the sun/moon button flips it and the choice is remembered. */
+  async function initTheme() {
+    const btn = document.getElementById('theme-btn');
+    const paint = t => {
+      document.documentElement.dataset.theme = t;
+      if (btn) btn.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+    };
+    paint((await getSettings()).theme === 'light' ? 'light' : 'dark');
+    if (btn) btn.addEventListener('click', async () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      paint(next);
+      await saveSettings({ theme: next });
+    });
+  }
+
   async function handoff(platformId, text) {
     const P = root.BatonPlatforms.byId(platformId);
     if (!P) throw new Error('Unknown platform');
@@ -134,6 +150,6 @@
 
   root.BatonBridge = {
     DEFAULTS, getSettings, saveSettings, activeTab, captureTab, stash, unstash, restash, openPage,
-    download, copyRich, redactionRules, toast, handoff
+    download, copyRich, redactionRules, toast, handoff, initTheme
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

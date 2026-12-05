@@ -36,7 +36,7 @@ Each site has its own list of selectors (`data-testid`, ARIA roles, semantic tag
 
 | Area | What it does |
 |---|---|
-| Popup (380 px) | A handoff lane (*ChatGPT → Claude*), the chat title, **“N messages found”**, and a tile for each AI. Light and dark follow your system setting. Your choices are remembered. |
+| Popup (380 px) | A handoff lane (*ChatGPT → Claude*), the chat title, **“N messages found”**, and a tile for each AI. Dark theme by default, with a sun/moon button to switch to light. Your choices are remembered. |
 | Long chats | **Load earlier messages** scrolls the chat to the top until no more turns load, then returns you to where you were. **Rescan** re-reads the page after you scroll up yourself. Duplicate turns are dropped. |
 | Still generating | Shows **“Answer still generating”**. Export stays locked until you choose **Export current text**. |
 | Select messages… | Opens a review tab with a checkbox, speaker and first-line preview for each message. Includes Select all, Clear, Latest answer, Last Q&A, Answers only, **Shift-click ranges**, ⧉ to select a question with its answer, and a live “4 of 18 messages selected” count. Export is disabled when nothing is selected. |

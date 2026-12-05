@@ -17,6 +17,7 @@
   /* ---------------- boot ---------------- */
 
   async function init() {
+    B.initTheme();
     state.settings = await B.getSettings();
     applyUiMode(state.settings.uiMode);
     $('opt-user').checked = state.settings.includeUser;
