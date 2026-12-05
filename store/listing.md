@@ -35,8 +35,10 @@ Ran out of messages on one AI? ChatShift picks up your chat and carries it to an
 
 HOW IT WORKS
 1. Open the chat you want to continue.
-2. Click ChatShift and pick where to go: ChatGPT, Claude, Gemini, Perplexity, DeepSeek, Grok, Copilot, Le Chat, Qwen or Meta AI. Pick the same AI to continue on another account.
+2. Click ChatShift and pick where to go. You can also pick the same AI to continue on another account.
 3. Click Move chat. ChatShift opens a new chat and fills in the message box with your conversation. Nothing is sent until you press Send.
+
+Works with the most popular AI chat sites, including ChatGPT, Claude and Gemini. The full list is shown in the extension.
 
 BRINGS THE WHOLE CHAT
 • Reads long chats from start to finish, including older messages that aren't loaded on screen.
@@ -46,7 +48,7 @@ BRINGS THE WHOLE CHAT
 SAVE A COPY
 • Markdown with a title, date and source header.
 • Clean PDF with selectable text, clickable links and readable code.
-• ZIP containing the chat, every code block as its own file (HelloWorld.java, main.py…), and a list of sources.
+• ZIP containing the chat, every code block as its own file, and a list of sources.
 • Copy for Notion.
 
 ADVANCED MODE
@@ -54,9 +56,9 @@ ADVANCED MODE
 • Pick individual messages, hide emails, phone numbers or any text before sharing, and rename code files.
 
 PRIVATE BY DESIGN
-Everything runs in your browser. No account, no servers, no tracking. ChatShift only reads the AI chat sites it supports, and only when you open it.
+Everything runs in your browser. No account, no servers, no tracking. ChatShift only reads supported AI chat sites, and only when you open it.
 
-Not affiliated with OpenAI, Anthropic, Google, Perplexity, DeepSeek, xAI, Microsoft, Mistral, Alibaba or Meta.
+ChatShift is an independent tool and is not affiliated with or endorsed by any AI provider.
 
 ## Single purpose (Privacy practices tab)
 Move or save the AI chat in the current tab: transfer it to another AI chat site or export it as Markdown, PDF or ZIP.
