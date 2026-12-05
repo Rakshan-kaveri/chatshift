@@ -43,6 +43,12 @@ const F = {
    <div class="win" style="width:470px;left:245px;top:300px"><div class="bar"><i></i><i></i><i></i><span>Code files</span></div><img src="crop-code.png"></div></div></div>`,
 5: `<div class="f ink"><div class="copy">${brand()}<h1>Choose what to share. Hide the private parts.</h1><p>Pick messages, replace emails or any word you like, and rename code files before you save or send.</p></div>
    <div class="stage"><div class="win" style="width:730px;left:0;top:165px"><div class="bar"><i></i><i></i><i></i><span>Review and share</span></div><img src="cap-review.png"></div></div></div>`,
+marquee: `<div style="width:1400px;height:560px;background:#141A23;color:#E8ECF2;display:grid;grid-template-columns:760px 1fr;align-items:center;padding-left:90px;position:relative;overflow:hidden">
+   <div style="position:absolute;right:120px;top:-40px;width:640px;height:640px;border-radius:50%;background:radial-gradient(closest-side,rgba(242,183,5,.16),transparent)"></div>
+   <div style="position:relative"><div style="display:flex;align-items:center;gap:14px;font-weight:800;font-size:30px;letter-spacing:-.02em;margin-bottom:26px"><img src="icon512.png" style="width:54px;height:54px;border-radius:13px">ChatShift</div>
+   <div style="font-weight:800;font-size:52px;line-height:1.08;letter-spacing:-.03em;white-space:nowrap">Out of messages?<br>Move the chat to another AI.</div>
+   <div style="font-size:21px;color:#A9B3C3;margin-top:18px">ChatGPT, Claude, Gemini, Perplexity and 6 more. One click.</div></div>
+   <div style="position:relative;height:560px"><img src="cap-popup-dark.png" style="position:absolute;width:380px;left:90px;top:46px;border-radius:16px;box-shadow:0 30px 70px -20px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06)"></div></div>`,
 tile: `<div style="width:440px;height:280px;background:#141A23;color:#E8ECF2;display:flex;flex-direction:column;justify-content:center;padding:0 36px;position:relative;overflow:hidden">
    <div style="position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(closest-side,rgba(242,183,5,.22),transparent)"></div>
    <img src="icon512.png" style="width:64px;height:64px;border-radius:15px;margin-bottom:18px"><div style="font-weight:800;font-size:34px;letter-spacing:-.03em">ChatShift</div>
@@ -50,5 +56,6 @@ tile: `<div style="width:440px;height:280px;background:#141A23;color:#E8ECF2;dis
 };
 const n = new URLSearchParams(location.search).get('f');
 document.getElementById('root').innerHTML = F[n];
+if (n === 'marquee') { document.documentElement.style.width = document.body.style.width = '1400px'; document.documentElement.style.height = document.body.style.height = '560px'; }
 if (n === 'tile') { document.documentElement.style.width = document.body.style.width = '440px'; document.documentElement.style.height = document.body.style.height = '280px'; }
 </script></body></html>
