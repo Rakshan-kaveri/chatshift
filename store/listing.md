@@ -8,6 +8,12 @@ ChatShift – Transfer Chats: ChatGPT to Claude, Gemini & PDF
 ## Short description (132 max)
 Hit a usage limit? Move a ChatGPT, Claude, Gemini or Perplexity chat to another AI in one click. Save as PDF, Markdown or ZIP.
 
+## URLs (Store listing → Additional fields, and Privacy practices)
+- Homepage URL: https://rakshan-kaveri.github.io/chatshift/
+- Support URL: https://github.com/Rakshan-kaveri/chatshift/issues
+- Privacy policy URL (Privacy practices tab): https://rakshan-kaveri.github.io/chatshift/privacy.html
+- Official URL: leave empty. It only accepts a domain verified in Google Search Console.
+
 ## Images (store/images)
 - Store icon: icon-128.png
 - Screenshots (1280×800, upload in this order):
