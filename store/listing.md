@@ -8,6 +8,18 @@ ChatShift – Transfer Chats: ChatGPT to Claude, Gemini & PDF
 ## Short description (132 max)
 Hit a usage limit? Move a ChatGPT, Claude, Gemini or Perplexity chat to another AI in one click. Save as PDF, Markdown or ZIP.
 
+## Images (store/images)
+- Store icon: icon-128.png
+- Screenshots (1280×800, upload in this order):
+  1. screenshot-1.png: Out of messages? Move the chat to another AI.
+  2. screenshot-2.png: It lands in a new chat, ready to send.
+  3. screenshot-3.png: Reads every message, even in very long chats.
+  4. screenshot-4.png: Save a copy as PDF, Markdown or ZIP.
+  5. screenshot-5.png: Choose what to share. Hide the private parts.
+- Small promo tile (440×280): promo-tile-440x280.png
+
+All screenshots show the real extension running on an invented demo chat (store/source/demo-chat.html). No real account, chat or browser data appears in them.
+
 ## Category
 Workflow & Planning
 

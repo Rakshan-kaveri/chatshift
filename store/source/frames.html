@@ -1,0 +1,54 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box} html,body{margin:0;width:1280px;height:800px;overflow:hidden}
+body{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.f{width:1280px;height:800px;position:relative;display:grid;grid-template-columns:470px 1fr;align-items:center;padding:0 0 0 72px;overflow:hidden}
+.ink{background:#141A23;color:#E8ECF2} .paper{background:#EEF1F5;color:#18212F}
+.copy{position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:19px;letter-spacing:-.01em;margin-bottom:34px}
+.brand img{width:34px;height:34px;border-radius:9px}
+h1{font-size:47px;line-height:1.08;letter-spacing:-.03em;margin:0 0 20px;font-weight:800}
+p{font-size:19px;line-height:1.5;margin:0;max-width:390px}
+.ink p{color:#A9B3C3} .paper p{color:#4E5868}
+.lane{display:flex;align-items:center;gap:10px;margin-top:34px;font-weight:650;font-size:15px}
+.lane .d{width:12px;height:12px;border-radius:50%} .lane .t{flex:0 0 120px;height:10px;position:relative}
+.lane .t:before{content:"";position:absolute;left:0;right:0;top:4px;border-top:2px dashed #3A4659}
+.lane .b{position:absolute;right:0;top:0;width:30px;height:10px;border-radius:5px;background:#F2B705}
+.stage{position:relative;height:800px}
+.shot{position:absolute;border-radius:16px;box-shadow:0 30px 70px -20px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06)}
+.paper .shot{box-shadow:0 30px 70px -24px rgba(24,33,47,.45),0 0 0 1px rgba(24,33,47,.08)}
+.win{position:absolute;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 30px 70px -24px rgba(24,33,47,.45),0 0 0 1px rgba(24,33,47,.1)}
+.ink .win{box-shadow:0 30px 70px -20px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08)}
+.bar{height:34px;background:#E3E7ED;display:flex;align-items:center;gap:7px;padding:0 14px}
+.ink .bar{background:#222B38}
+.bar i{width:11px;height:11px;border-radius:50%;background:#C9CFD8} .ink .bar i{background:#3A4659}
+.bar span{margin-left:14px;flex:1;height:20px;border-radius:6px;background:#F5F7FA;font:12px/20px system-ui;color:#6B7583;padding-left:10px}
+.ink .bar span{background:#1A222D;color:#8E99AA}
+.win img{display:block;width:100%}
+.glow{position:absolute;width:620px;height:620px;border-radius:50%;background:radial-gradient(closest-side,rgba(242,183,5,.16),transparent);right:40px;top:90px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px;max-width:400px}
+.chips span{font-size:14px;font-weight:600;padding:6px 12px;border-radius:999px;background:#1F2834;color:#C9D1DD}
+</style></head><body><div id="root"></div>
+<script>
+const brand = c => `<div class="brand"><img src="icon512.png">ChatShift</div>`;
+const F = {
+1: `<div class="f ink"><div class="copy">${brand()}<h1>Out of messages? Move the chat to another AI.</h1><p>ChatShift carries the whole conversation, code included, into a new chat in one click.</p>
+   <div class="chips"><span>ChatGPT</span><span>Claude</span><span>Gemini</span><span>Perplexity</span><span>DeepSeek</span><span>Grok</span><span>Copilot</span><span>Le Chat</span><span>Qwen</span><span>Meta AI</span></div></div>
+   <div class="stage"><div class="glow"></div><img class="shot" src="cap-popup-dark.png" style="width:418px;right:170px;top:70px"></div></div>`,
+2: `<div class="f paper"><div class="copy">${brand()}<h1>It lands in a new chat, ready to send.</h1><p>The message box is filled in for you. Read it over, change anything, then press Send.</p></div>
+   <div class="stage"><div class="win" style="width:730px;left:0;top:110px"><div class="bar"><i></i><i></i><i></i><span>New chat</span></div><img src="crop-handoff.png"></div></div></div>`,
+3: `<div class="f ink"><div class="copy">${brand()}<h1>Reads every message, even in very long chats.</h1><p>Long chats only show part of the conversation on screen. ChatShift scrolls through the whole thing, then puts you back where you were.</p></div>
+   <div class="stage"><img class="shot" src="crop-loading.png" style="width:345px;left:0;top:250px"><img class="shot" src="cap-popup-dark.png" style="width:350px;left:375px;top:115px"></div></div>`,
+4: `<div class="f paper"><div class="copy">${brand()}<h1>Save a copy as PDF, Markdown or ZIP.</h1><p>Clean PDFs with readable code, and a ZIP that holds every code block as its own file: models.py, guard.py and the rest.</p></div>
+   <div class="stage"><div class="win" style="width:420px;left:0;top:80px"><div class="bar"><i></i><i></i><i></i><span>PDF preview</span></div><img src="crop-print.png"></div>
+   <div class="win" style="width:470px;left:245px;top:300px"><div class="bar"><i></i><i></i><i></i><span>Code files</span></div><img src="crop-code.png"></div></div></div>`,
+5: `<div class="f ink"><div class="copy">${brand()}<h1>Choose what to share. Hide the private parts.</h1><p>Pick messages, replace emails or any word you like, and rename code files before you save or send.</p></div>
+   <div class="stage"><div class="win" style="width:730px;left:0;top:165px"><div class="bar"><i></i><i></i><i></i><span>Review and share</span></div><img src="cap-review.png"></div></div></div>`,
+tile: `<div style="width:440px;height:280px;background:#141A23;color:#E8ECF2;display:flex;flex-direction:column;justify-content:center;padding:0 36px;position:relative;overflow:hidden">
+   <div style="position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(closest-side,rgba(242,183,5,.22),transparent)"></div>
+   <img src="icon512.png" style="width:64px;height:64px;border-radius:15px;margin-bottom:18px"><div style="font-weight:800;font-size:34px;letter-spacing:-.03em">ChatShift</div>
+   <div style="font-size:16px;color:#A9B3C3;margin-top:8px;line-height:1.4">Move your AI chat to another AI in one click.</div></div>`
+};
+const n = new URLSearchParams(location.search).get('f');
+document.getElementById('root').innerHTML = F[n];
+if (n === 'tile') { document.documentElement.style.width = document.body.style.width = '440px'; document.documentElement.style.height = document.body.style.height = '280px'; }
+</script></body></html>

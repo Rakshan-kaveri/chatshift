@@ -1,0 +1,68 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Flask REST API with login</title>
+<style>body{margin:0;font:15px/1.6 system-ui;background:#fff;color:#111} ol[data-conversation-transcript]{list-style:none;max-width:760px;margin:0 auto;padding:30px} li{margin:18px 0} [data-user-message-bubble]{background:#f1f1f1;border-radius:18px;padding:8px 16px;margin-left:30%} pre{background:#0d0d0d;color:#eee;padding:12px;border-radius:10px;overflow:auto}</style></head>
+<body><main><ol aria-label="Conversation" data-conversation-transcript=""><li data-message-role="user" id="u-0"><div data-user-message-bubble=""><p data-user-message-copy="">Help me build a REST API in Flask with user signup and login.</p></div></li><li data-message-role="assistant" id="a-0" data-message-complete=""><div data-assistant-markdown-root=""><section><p>Sure. We'll build it in four parts: <strong>project setup</strong>, the <strong>User model</strong>, <strong>auth routes</strong> and <strong>JWT-protected endpoints</strong>.</p><ol><li>Create a virtual environment</li><li>Install Flask, Flask-SQLAlchemy and PyJWT</li><li>Add the routes below</li></ol><pre><div>bash</div><code class="language-bash">python -m venv .venv
+source .venv/bin/activate
+pip install flask flask-sqlalchemy pyjwt bcrypt</code></pre></section></div><button aria-label="Copy response">c</button></li><li data-message-role="user" id="u-1"><div data-user-message-bubble=""><p data-user-message-copy="">What should the User model look like?</p></div></li><li data-message-role="assistant" id="a-1" data-message-complete=""><div data-assistant-markdown-root=""><section><p>Keep passwords hashed and emails unique:</p><pre><div>python</div><code class="language-python"># models.py
+from flask_sqlalchemy import SQLAlchemy
+
+db = SQLAlchemy()
+
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(120), unique=True, nullable=False)
+    password_hash = db.Column(db.LargeBinary, nullable=False)
+    created_at = db.Column(db.DateTime, server_default=db.func.now())</code></pre></section></div><button aria-label="Copy response">c</button></li><li data-message-role="user" id="u-2"><div data-user-message-bubble=""><p data-user-message-copy="">Now the signup and login routes.</p></div></li><li data-message-role="assistant" id="a-2" data-message-complete=""><div data-assistant-markdown-root=""><section><p>Signup hashes the password with bcrypt; login returns a token that expires in one hour.</p><pre><div>python</div><code class="language-python"># auth.py
+import bcrypt, jwt, datetime
+from flask import Blueprint, request, jsonify, current_app
+from models import db, User
+
+auth = Blueprint('auth', __name__)
+
+@auth.post('/signup')
+def signup():
+    data = request.get_json()
+    pw = bcrypt.hashpw(data['password'].encode(), bcrypt.gensalt())
+    db.session.add(User(email=data['email'], password_hash=pw))
+    db.session.commit()
+    return jsonify(ok=True), 201
+
+@auth.post('/login')
+def login():
+    data = request.get_json()
+    user = User.query.filter_by(email=data['email']).first()
+    if not user or not bcrypt.checkpw(data['password'].encode(), user.password_hash):
+        return jsonify(error='Wrong email or password'), 401
+    token = jwt.encode({'sub': user.id, 'exp': datetime.datetime.utcnow() + datetime.timedelta(hours=1)},
+                       current_app.config['SECRET_KEY'], algorithm='HS256')
+    return jsonify(token=token)</code></pre></section></div><button aria-label="Copy response">c</button></li><li data-message-role="user" id="u-3"><div data-user-message-bubble=""><p data-user-message-copy="">How do I protect an endpoint so only logged-in users can call it?</p></div></li><li data-message-role="assistant" id="a-3" data-message-complete=""><div data-assistant-markdown-root=""><section><p>Write a small decorator that reads the <code>Authorization</code> header:</p><pre><div>python</div><code class="language-python"># guard.py
+from functools import wraps
+from flask import request, jsonify, current_app, g
+import jwt
+
+def login_required(view):
+    @wraps(view)
+    def wrapper(*args, **kwargs):
+        header = request.headers.get('Authorization', '')
+        try:
+            payload = jwt.decode(header.removeprefix('Bearer '), current_app.config['SECRET_KEY'], algorithms=['HS256'])
+        except jwt.PyJWTError:
+            return jsonify(error='Please log in'), 401
+        g.user_id = payload['sub']
+        return view(*args, **kwargs)
+    return wrapper</code></pre></section></div><button aria-label="Copy response">c</button></li><li data-message-role="user" id="u-4"><div data-user-message-bubble=""><p data-user-message-copy="">Which status codes should each route return?</p></div></li><li data-message-role="assistant" id="a-4" data-message-complete=""><div data-assistant-markdown-root=""><section><table><thead><tr><th>Route</th><th>Success</th><th>Failure</th></tr></thead><tbody><tr><td>POST /signup</td><td>201 Created</td><td>409 email taken</td></tr><tr><td>POST /login</td><td>200 OK</td><td>401 wrong password</td></tr><tr><td>GET /me</td><td>200 OK</td><td>401 no token</td></tr></tbody></table></section></div><button aria-label="Copy response">c</button></li><li data-message-role="user" id="u-5"><div data-user-message-bubble=""><p data-user-message-copy="">Add a /me route that returns the current user.</p></div></li><li data-message-role="assistant" id="a-5" data-message-complete=""><div data-assistant-markdown-root=""><section><pre><div>python</div><code class="language-python">@app.get('/me')
+@login_required
+def me():
+    user = User.query.get(g.user_id)
+    return jsonify(id=user.id, email=user.email)</code></pre><p>Test it with curl:</p><pre><div>bash</div><code class="language-bash">curl -H "Authorization: Bearer $TOKEN" http://localhost:5000/me</code></pre></section></div><button aria-label="Copy response">c</button></li><li data-message-role="user" id="u-6"><div data-user-message-bubble=""><p data-user-message-copy="">How do I stop people from brute-forcing the login?</p></div></li><li data-message-role="assistant" id="a-6" data-message-complete=""><div data-assistant-markdown-root=""><section><p>Three cheap defences:</p><ul><li><strong>Rate limit</strong> /login with Flask-Limiter, e.g. 5 tries a minute per IP.</li><li>Return the <em>same</em> error for unknown email and wrong password.</li><li>Lock the account for 15 minutes after 10 failures.</li></ul></section></div><button aria-label="Copy response">c</button></li><li data-message-role="user" id="u-7"><div data-user-message-bubble=""><p data-user-message-copy="">Write pytest tests for signup and login.</p></div></li><li data-message-role="assistant" id="a-7" data-message-complete=""><div data-assistant-markdown-root=""><section><pre><div>python</div><code class="language-python"># test_auth.py
+def test_signup_then_login(client):
+    r = client.post('/signup', json={'email': 'a@b.co', 'password': 'secret123'})
+    assert r.status_code == 201
+    r = client.post('/login', json={'email': 'a@b.co', 'password': 'secret123'})
+    assert 'token' in r.get_json()
+
+def test_wrong_password(client):
+    client.post('/signup', json={'email': 'a@b.co', 'password': 'secret123'})
+    r = client.post('/login', json={'email': 'a@b.co', 'password': 'nope'})
+    assert r.status_code == 401</code></pre></section></div><button aria-label="Copy response">c</button></li><li data-message-role="user" id="u-8"><div data-user-message-bubble=""><p data-user-message-copy="">How should I store the SECRET_KEY?</p></div></li><li data-message-role="assistant" id="a-8" data-message-complete=""><div data-assistant-markdown-root=""><section><p>Never commit it. Read it from an environment variable and fail fast if it's missing:</p><pre><div>python</div><code class="language-python">import os
+app.config['SECRET_KEY'] = os.environ['SECRET_KEY']</code></pre><blockquote><p>Generate one with <code>python -c "import secrets; print(secrets.token_hex(32))"</code>.</p></blockquote></section></div><button aria-label="Copy response">c</button></li><li data-message-role="user" id="u-9"><div data-user-message-bubble=""><p data-user-message-copy="">Last thing: how do I deploy this on Render?</p></div></li><li data-message-role="assistant" id="a-9" data-message-complete=""><div data-assistant-markdown-root=""><section><ol><li>Add <code>gunicorn</code> to requirements.txt</li><li>Set the start command to <code>gunicorn app:app</code></li><li>Add <code>SECRET_KEY</code> and <code>DATABASE_URL</code> as environment variables</li><li>Push to GitHub and connect the repo</li></ol><p>Your API will be live at <code>https://your-app.onrender.com</code>.</p></section></div><button aria-label="Copy response">c</button></li></ol></main>
+<form><textarea name="prompt" aria-label="Chat with ChatGPT"></textarea></form></body></html>

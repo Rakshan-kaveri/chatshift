@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <rect width="128" height="128" rx="30" fill="#18212F"/>
+  <!-- the chat you're leaving -->
+  <path d="M22 30h48a10 10 0 0 1 10 10v22a10 10 0 0 1-10 10H40l-12 11v-11h-6a10 10 0 0 1-10-10V40a10 10 0 0 1 10-10z" fill="#56657C"/>
+  <!-- the chat it shifts to -->
+  <path d="M58 52h48a10 10 0 0 1 10 10v22a10 10 0 0 1-10 10h-6v11l-12-11H58a10 10 0 0 1-10-10V62a10 10 0 0 1 10-10z" fill="#F2B705"/>
+  <path d="M68 73h26m0 0-8-8m8 8-8 8" fill="none" stroke="#18212F" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
