@@ -1,6 +1,6 @@
 {
   "name": "baton-extension",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Baton – AI chat export & handoff (Chrome MV3). Dev tooling only; the extension itself has no dependencies.",
   "scripts": { "test": "node tests/run.js", "test:chrome": "node tests/e2e-chrome.js" },

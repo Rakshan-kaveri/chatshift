@@ -72,6 +72,7 @@ module.exports = async function (test) {
     assert(!p.$('state-ready').hidden, 'not ready');
     assert.strictEqual(p.$('badge-name').textContent, 'ChatGPT');
     assert.strictEqual(p.$('count').textContent, '4 messages found');
+    assert.strictEqual(p.$('code-fact').textContent, '4 code files');
     assert(!p.$('warn-streaming').hidden && p.$('btn-md').disabled, 'streaming gate missing');
     p.$('btn-partial').click(); await sleep(20);
     assert(!p.$('btn-md').disabled);
@@ -83,13 +84,27 @@ module.exports = async function (test) {
     assert(p.log.downloads[1].name.endsWith('.zip'));
     p.$('btn-notion').click(); await sleep(20);
     assert(p.log.clipboard.length === 1 && p.log.clipboard[0][0].items['text/html']);
-    p.$('sel-target').value = 'gemini';
-    p.$('btn-handoff').click(); await sleep(30);
+    // Simple mode: advanced controls hidden, smart context, one button
+    assert.strictEqual(p.w.document.body.dataset.mode, 'simple');
+    assert(/About \d+ tokens\. The whole chat goes over\./.test(p.$('fit-text').textContent), p.$('fit-text').textContent);
+    p.w.document.querySelector('#targets [data-id="gemini"]').click(); await sleep(20);
+    assert.strictEqual(p.$('go-label').textContent, 'Move chat to Gemini');
+    assert.strictEqual(p.$('to-name').textContent, 'Gemini');
+    assert.strictEqual(store.local.settings.handoffTarget, 'gemini');
+    p.$('btn-handoff').click(); await sleep(900);
+    assert(p.$('lane').classList.contains('running'), 'baton did not run');
     const h = p.log.runtime.find(m => m.type === 'baton:open-handoff');
     assert(h && h.url === 'https://gemini.google.com/app' && h.text.includes('=== CONVERSATION SO FAR ==='));
+    assert(p.log.closed, 'popup should close after handing off');
+    // Advanced mode: pick a context mode, persisted
+    p.$('mode-advanced').click(); await sleep(20);
+    assert.strictEqual(store.local.settings.uiMode, 'advanced');
+    p.w.document.querySelector('#mode-chips [data-mode="recent"]').click(); await sleep(20);
+    assert(!p.$('turns-row').hidden && /last 4 turns/i.test(p.$('fit-text').textContent), p.$('fit-text').textContent);
+    p.$('turns-minus').click(); await sleep(20);
+    assert.strictEqual(store.local.settings.lastTurns, 3);
     p.$('opt-num').click(); await sleep(20);
     assert.strictEqual(store.local.settings.numbered, true, 'setting not persisted');
-    assert(/≈ \d+ tokens/.test(p.$('tokens').textContent));
   });
 
   await atest('Popup: unsupported site shows empty state', async () => {
@@ -97,6 +112,8 @@ module.exports = async function (test) {
     const p = await openPage('popup/popup.html', '', other, { local: {}, session: {} });
     assert(!p.$('state-unsupported').hidden && p.$('state-ready').hidden);
     assert(p.$('platform-chips').children.length >= 10);
+    p.$('platform-chips').children[1].click(); await sleep(20);
+    assert(p.log.created.includes('https://claude.ai/new'), 'tile should open a new chat');
   });
 
   await atest('Review tab: selection presets, shift-range, pair, live count, preview, code files, empty gate', async () => {

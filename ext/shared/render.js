@@ -517,6 +517,7 @@
   function handoffPrompt(doc, opts) {
     opts = opts || {};
     const mode = opts.mode || 'compact';
+    if (mode === 'smart') return smartHandoff(doc, opts);
     const msgs = doc.messages;
     let body = [];
     if (mode === 'recent') {
@@ -580,6 +581,29 @@
     return { text, tokens: estimateTokens(text) };
   }
 
+  /**
+   * Simple mode: bring as much context as fits the budget.
+   * full transcript → compact (all prompts, trimmed older answers, latest code) → fewer recent turns.
+   * Returns {text, tokens, mode, turns, trimmed}.
+   */
+  function smartHandoff(doc, opts) {
+    opts = opts || {};
+    const budget = opts.budget || 24000;
+    const full = handoffPrompt(doc, { mode: 'full' });
+    if (full.tokens <= budget) return Object.assign(full, { mode: 'full', trimmed: false });
+    const compact = handoffPrompt(doc, { mode: 'compact' });
+    if (compact.tokens <= budget) return Object.assign(compact, { mode: 'compact', trimmed: true });
+    const userTurns = doc.messages.filter(m => m.role === 'user').length;
+    let lo = 1, hi = Math.max(1, userTurns), best = handoffPrompt(doc, { mode: 'recent', lastTurns: 1 });
+    best.turns = 1;
+    while (lo <= hi) {                      // largest number of recent turns that still fits
+      const mid = (lo + hi) >> 1;
+      const r = handoffPrompt(doc, { mode: 'recent', lastTurns: mid });
+      if (r.tokens <= budget) { best = r; best.turns = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    return Object.assign(best, { mode: 'recent', trimmed: true });
+  }
+
   function latestCodeByName(files) {
     const map = new Map();
     files.forEach(f => { if (!/^snippet-/.test(f.name)) map.set(f.name.toLowerCase(), f); });
@@ -622,7 +646,7 @@
 
   const api = {
     esc, prepare, redactMessages, PRESET_REDACTIONS, toMarkdown, toHTML, toNotion, codeFiles, dedupeNames,
-    sanitizeFilename, handoffPrompt, estimateTokens, bundleFiles, standaloneHtml, baseName, firstLine, flatText,
+    sanitizeFilename, handoffPrompt, smartHandoff, estimateTokens, bundleFiles, standaloneHtml, baseName, firstLine, flatText,
     extFor, slug, stamp
   };
   root.BatonRender = api;

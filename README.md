@@ -9,6 +9,23 @@ Baton is a Manifest V3 Chrome extension. It does two things:
 
 Everything runs in your browser. Baton uses no servers, no CDNs, no remote scripts and no paid APIs.
 
+## Two modes
+
+**Simple** (default) gives you one decision and one button. Pick where to continue, then tap **Move chat**. Baton brings as much of the chat as fits comfortably (about 24k tokens):
+
+1. the whole chat, if it fits;
+2. otherwise every one of your prompts, the latest answer and the latest version of each code file, with older answers shortened;
+3. for very long chats, as many recent turns as fit.
+
+The bar under the button shows the size and what goes over. Three small buttons save a copy as Markdown, PDF or a ZIP with the code files.
+
+**Advanced** adds the full set of controls:
+
+- choose what to bring (as much as fits, everything, prompts + latest, or the last N turns)
+- copy the prompt or copy for Notion
+- toggles for saved copies
+- the review tab, for picking messages, hiding private info and renaming code files
+
 ## Supported sites
 
 ChatGPT (chatgpt.com, chat.openai.com) · Claude · Gemini · Perplexity · DeepSeek · Grok · Microsoft Copilot · Le Chat (Mistral) · Qwen Chat · Meta AI
@@ -19,7 +36,7 @@ Each site has its own list of selectors (`data-testid`, ARIA roles, semantic tag
 
 | Area | What it does |
 |---|---|
-| Popup (380 px) | Detects the platform with a glowing badge and shows the chat title and **“N messages found”**. Offers four one-click exports (Markdown, PDF, Notion, ZIP), the handoff, and three toggles that are remembered between uses. |
+| Popup (380 px) | A handoff lane (*ChatGPT → Claude*), the chat title, **“N messages found”**, and a tile for each AI. Light and dark follow your system setting. Your choices are remembered. |
 | Long chats | **Load earlier messages** scrolls the chat to the top until no more turns load, then returns you to where you were. **Rescan** re-reads the page after you scroll up yourself. Duplicate turns are dropped. |
 | Still generating | Shows **“Answer still generating”**. Export stays locked until you choose **Export current text**. |
 | Select messages… | Opens a review tab with a checkbox, speaker and first-line preview for each message. Includes Select all, Clear, Latest answer, Last Q&A, Answers only, **Shift-click ranges**, ⧉ to select a question with its answer, and a live “4 of 18 messages selected” count. Export is disabled when nothing is selected. |
@@ -91,7 +108,7 @@ Run the tests with `npm install jsdom@24 && node tests/run.js`. For the browser 
 | Export disabled when the selection is empty | ✅ |
 | Redaction reaches Markdown, preview/PDF and the handoff prompt | ✅ |
 | Handoff opens a new chat and fills the box without sending | ✅ (textarea composer, in Chrome) |
-| Total | **25/25 automated tests + Chrome run passing** |
+| Total | **26/26 automated tests + Chrome run passing** |
 
 **Live sites, checked 4 Dec 2026 in a real browser (signed out):**
 

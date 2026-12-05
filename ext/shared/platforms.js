@@ -103,7 +103,7 @@
       name: 'Grok',
       hosts: ['grok.com'],
       newChat: 'https://grok.com/',
-      color: '#E5E7EB',
+      color: '#1F2937',
       user: ['.items-end .message-bubble', '[data-testid="user-message"]'],
       assistant: ['.items-start .message-bubble', '[data-testid="assistant-message"]'],
       content: { user: [], assistant: ['.response-content-markdown', '.prose'] },
@@ -199,7 +199,11 @@
 
   function byId(id) { return PLATFORMS.find(p => p.id === id) || null; }
 
-  const api = { PLATFORMS, GENERIC, detectPlatform, byId };
+  function shortName(p) {
+    return { copilot: 'Copilot', mistral: 'Le Chat', qwen: 'Qwen' }[p.id] || p.name;
+  }
+
+  const api = { PLATFORMS, GENERIC, detectPlatform, byId, shortName };
   root.BatonPlatforms = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

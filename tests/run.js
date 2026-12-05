@@ -182,6 +182,24 @@ test('Handoff prompt: compact keeps every prompt, latest answer and latest code;
   assert(!recent.includes('Sort a list in C++'));
 });
 
+test('Simple mode picks the most context that fits: full → shortened → recent turns', () => {
+  const { w, cap } = load('claude.html', 'https://claude.ai/chat/x');
+  const R = w.BatonRender;
+  const doc = R.prepare(cap, {});
+  assert.strictEqual(R.smartHandoff(doc, { budget: 24000 }).mode, 'full');
+  const big = JSON.parse(JSON.stringify(cap));
+  const filler = 'word '.repeat(3000);
+  for (let i = 0; i < 12; i++) big.messages.push({ id: 'u' + i, role: 'user', blocks: [{ t: 'plain', v: 'question ' + i }] },
+    { id: 'a' + i, role: 'assistant', blocks: [{ t: 'p', c: [{ t: 'text', v: filler }] }] });
+  const bd = R.prepare(big, {});
+  const c = R.smartHandoff(bd, { budget: 24000 });
+  assert.strictEqual(c.mode, 'compact'); assert(c.tokens <= 24000);
+  assert(c.text.includes('Sort a list in C++') && c.text.includes('question 11'), 'compact must keep every prompt');
+  const r = R.smartHandoff(bd, { budget: 4500 });
+  assert.strictEqual(r.mode, 'recent'); assert(r.tokens <= 4500 && r.turns >= 1);
+  assert(r.text.includes('question 11'));
+});
+
 /* ---------- formatting ---------- */
 test('Markdown keeps lists, nested lists, tables, quotes, math, links', () => {
   const R0 = load('chatgpt.html', 'https://chatgpt.com/c/abc');

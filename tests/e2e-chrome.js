@@ -48,7 +48,7 @@ const EXT = '' + require('path').join(__dirname, '..', 'ext') + ''; const FX = '
   }
 
   // Review tab from the ChatGPT popup
-  const [review] = await Promise.all([ctx.waitForEvent('page'), g.p.click('#btn-select')]);
+  const [review] = await Promise.all([ctx.waitForEvent('page'), g.p.click('#mode-advanced').then(() => g.p.click('#btn-select'))]);
   await review.waitForLoadState(); await review.waitForTimeout(900);
   const rErr = []; review.on('pageerror', e => rErr.push(e.message));
   await review.click('#q-latest'); await review.waitForTimeout(300);
