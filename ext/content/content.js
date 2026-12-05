@@ -1,5 +1,5 @@
 /*
- * Baton — content script. Runs only on supported AI chat sites.
+ * TagTeam — content script. Runs only on supported AI chat sites.
  * Captures the visible conversation on request, can scroll the chat to load
  * earlier turns, and fills a waiting handoff prompt into a new chat's
  * message box (it never presses Send).
@@ -212,7 +212,7 @@
       box = first(P && P.composer);
       if (!box) await sleep(400);
     }
-    if (!box) { toast('Baton: your handoff prompt is on the clipboard — press Ctrl+V (⌘V on Mac) in the message box.'); return; }
+    if (!box) { toast('TagTeam: your handoff prompt is on the clipboard — press Ctrl+V (⌘V on Mac) in the message box.'); return; }
     await sleep(500); // let the editor finish mounting
     let ok = false;
     try {
@@ -220,8 +220,8 @@
       else ok = fillContentEditable(box, res.text);
     } catch (e) { ok = false; }
     chrome.runtime.sendMessage({ type: 'baton:handoff-done' }).catch(() => {});
-    toast(ok ? 'Baton: context added. Check it, then press Send.'
-      : 'Baton: could not type into this box — the prompt is on your clipboard, press Ctrl+V (⌘V on Mac).');
+    toast(ok ? 'TagTeam: context added. Check it, then press Send.'
+      : 'TagTeam: could not type into this box — the prompt is on your clipboard, press Ctrl+V (⌘V on Mac).');
   }
 
   tryHandoff();

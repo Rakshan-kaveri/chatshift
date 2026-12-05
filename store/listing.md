@@ -3,7 +3,7 @@
 Paste these into the Developer Dashboard → Store listing.
 
 ## Name (75 max)
-Baton – Transfer AI Chats: ChatGPT to Claude, Gemini & PDF
+TagTeam AI – Transfer Chats: ChatGPT to Claude, Gemini & PDF
 
 ## Short description (132 max)
 Hit a usage limit? Move a ChatGPT, Claude, Gemini or Perplexity chat to another AI in one click. Save as PDF, Markdown or ZIP.
@@ -13,12 +13,12 @@ Workflow & Planning
 
 ## Detailed description
 
-Ran out of messages on one AI? Baton picks up your chat and carries it to another one, so you can keep working instead of waiting for your limit to reset or explaining everything again.
+Ran out of messages on one AI? Tag in another one. TagTeam AI picks up your chat and carries it to another one, so you can keep working instead of waiting for your limit to reset or explaining everything again.
 
 HOW IT WORKS
 1. Open the chat you want to continue.
-2. Click Baton and pick where to go: ChatGPT, Claude, Gemini, Perplexity, DeepSeek, Grok, Copilot, Le Chat, Qwen or Meta AI. Pick the same AI to continue on another account.
-3. Click Move chat. Baton opens a new chat and fills in the message box with your conversation. Nothing is sent until you press Send.
+2. Click TagTeam and pick where to go: ChatGPT, Claude, Gemini, Perplexity, DeepSeek, Grok, Copilot, Le Chat, Qwen or Meta AI. Pick the same AI to continue on another account.
+3. Click Move chat. TagTeam opens a new chat and fills in the message box with your conversation. Nothing is sent until you press Send.
 
 BRINGS THE WHOLE CHAT
 • Reads long chats from start to finish, including older messages that aren't loaded on screen.
@@ -36,7 +36,7 @@ ADVANCED MODE
 • Pick individual messages, hide emails, phone numbers or any text before sharing, and rename code files.
 
 PRIVATE BY DESIGN
-Everything runs in your browser. No account, no servers, no tracking. Baton only reads the AI chat sites it supports, and only when you open it.
+Everything runs in your browser. No account, no servers, no tracking. TagTeam only reads the AI chat sites it supports, and only when you open it.
 
 Not affiliated with OpenAI, Anthropic, Google, Perplexity, DeepSeek, xAI, Microsoft, Mistral, Alibaba or Meta.
 
@@ -44,11 +44,11 @@ Not affiliated with OpenAI, Anthropic, Google, Perplexity, DeepSeek, xAI, Micros
 Move or save the AI chat in the current tab: transfer it to another AI chat site or export it as Markdown, PDF or ZIP.
 
 ## Permission justifications
-- activeTab: read the chat in the tab where the user opens Baton.
-- scripting: add Baton's reader to an AI chat tab that was open before Baton was installed.
+- activeTab: read the chat in the tab where the user opens TagTeam.
+- scripting: add TagTeam's reader to an AI chat tab that was open before TagTeam was installed.
 - storage: remember the user's settings and hold the chat briefly while the preview or new chat opens.
 - clipboardWrite: copy the chat for Notion or copy the handoff prompt.
 - Host access (chatgpt.com, claude.ai, gemini.google.com, perplexity.ai, chat.deepseek.com, grok.com, copilot.microsoft.com, chat.mistral.ai, chat.qwen.ai, meta.ai): read the open chat and fill the message box of the new chat the user chose.
 
 ## Data use
-Baton does not collect or transmit any user data. Everything stays on the user's device.
+TagTeam does not collect or transmit any user data. Everything stays on the user's device.

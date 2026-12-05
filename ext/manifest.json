@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Baton – Transfer AI Chats: ChatGPT to Claude, Gemini & PDF",
-  "short_name": "Baton",
-  "version": "1.2.0",
+  "name": "TagTeam AI – Transfer Chats: ChatGPT to Claude, Gemini & PDF",
+  "short_name": "TagTeam AI",
+  "version": "1.3.0",
   "description": "Hit a usage limit? Move a ChatGPT, Claude, Gemini or Perplexity chat to another AI in one click. Save as PDF, Markdown or ZIP.",
   "minimum_chrome_version": "110",
   "icons": {
@@ -13,7 +13,7 @@
   },
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "Baton: move or save this chat",
+    "default_title": "TagTeam AI: move or save this chat",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png"

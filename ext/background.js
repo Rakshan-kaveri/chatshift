@@ -1,5 +1,5 @@
 /*
- * Baton — service worker. Holds a pending handoff prompt for the tab it opened
+ * TagTeam — service worker. Holds a pending handoff prompt for the tab it opened
  * and hands it to that tab's content script once. Nothing leaves the browser.
  */
 'use strict';

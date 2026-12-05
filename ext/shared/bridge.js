@@ -1,5 +1,5 @@
 /*
- * Baton — helpers shared by the popup, review tab and print preview.
+ * TagTeam — helpers shared by the popup, review tab and print preview.
  */
 (function (root) {
   'use strict';

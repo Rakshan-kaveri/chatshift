@@ -1,4 +1,4 @@
-/* Baton — document styles shared by the print preview, the review preview and conversation.html in the ZIP. */
+/* TagTeam — document styles shared by the print preview, the review preview and conversation.html in the ZIP. */
 :root { --ink: #18212F; --muted: #5B6676; --line: #D5DBE4; --soft: #F4F6F9; --indigo: #2F5BEA; --cyan: #0F766E; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }

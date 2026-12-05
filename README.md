@@ -1,17 +1,17 @@
-# Baton — AI Chat Export & Handoff
+# TagTeam AI — Transfer AI Chats & Export
 
-*Pass your AI chat on. Local, instant, zero-cloud.*
+*One AI out of messages? Tag in the next. Local, instant, zero-cloud.*
 
-Baton is a Manifest V3 Chrome extension. It does two things:
+TagTeam is a Manifest V3 Chrome extension. It does two things:
 
 1. **Exports** an AI chat to Markdown, PDF, Notion-ready rich text, or a single **ZIP** containing the chat, its code files and its sources.
-2. **Continues** the chat somewhere else. When one AI hits its usage limit, Baton builds a handoff prompt, opens a new chat on another AI (or another account on the same one), and fills the message box. You press Send.
+2. **Continues** the chat somewhere else. When one AI hits its usage limit, TagTeam builds a handoff prompt, opens a new chat on another AI (or another account on the same one), and fills the message box. You press Send.
 
-Everything runs in your browser. Baton uses no servers, no CDNs, no remote scripts and no paid APIs.
+Everything runs in your browser. TagTeam uses no servers, no CDNs, no remote scripts and no paid APIs.
 
 ## Two modes
 
-**Simple** (default) gives you one decision and one button. Pick where to continue, then tap **Move chat**. Baton brings as much of the chat as fits comfortably (about 24k tokens):
+**Simple** (default) gives you one decision and one button. Pick where to continue, then tap **Move chat**. TagTeam brings as much of the chat as fits comfortably (about 24k tokens):
 
 1. the whole chat, if it fits;
 2. otherwise every one of your prompts, the latest answer and the latest version of each code file, with older answers shortened;
@@ -30,7 +30,7 @@ The bar under the button shows the size and what goes over. Three small buttons 
 
 ChatGPT (chatgpt.com, chat.openai.com) · Claude · Gemini · Perplexity · DeepSeek · Grok · Microsoft Copilot · Le Chat (Mistral) · Qwen Chat · Meta AI
 
-Each site has its own list of selectors (`data-testid`, ARIA roles, semantic tags, structural hints). Baton combines every selector in the list rather than stopping at the first one that matches. It also scans the page for any element that labels itself as a user or assistant turn (`data-message-role`, `data-role`, `data-sender`…), so a renamed class doesn’t silently drop turns.
+Each site has its own list of selectors (`data-testid`, ARIA roles, semantic tags, structural hints). TagTeam combines every selector in the list rather than stopping at the first one that matches. It also scans the page for any element that labels itself as a user or assistant turn (`data-message-role`, `data-role`, `data-sender`…), so a renamed class doesn’t silently drop turns.
 
 ## Features
 
@@ -43,7 +43,7 @@ Each site has its own list of selectors (`data-testid`, ARIA roles, semantic tag
 | Review & redact | Replaces emails, phone numbers and API keys/tokens, plus any custom find→replace rules, and can hide the original chat URL. Redaction changes the exported text itself, so a hidden value can’t come back when someone copies text from the PDF. |
 | PDF | A real preview with **Save as PDF**, A4 or Letter, selectable text and clickable links. Headings stay with their content across page breaks, long code lines wrap, and table headers repeat on each page. The popup’s quick export opens the print dialog automatically. The review flow does not. |
 | Code files | Lists every fenced code block with a proposed filename, language and preview, and lets you rename files. Download one file or **all as ZIP**. Filenames come from, in order: the name shown on the block, a `// file: x` comment, the public Java type (`public class HelloWorld` → `HelloWorld.java`), then `snippet-01.py`. Unknown languages get `.txt`. Names are sanitized and duplicates resolved. |
-| Sources | Keeps citation markers and their URLs. Adds a numbered **Sources** list containing only what the selected messages cite. Repeated URLs share one number. A citation label with no URL keeps its label. Baton never fetches or invents a source. |
+| Sources | Keeps citation markers and their URLs. Adds a numbered **Sources** list containing only what the selected messages cite. Repeated URLs share one number. A citation label with no URL keeps its label. TagTeam never fetches or invents a source. |
 | Handoff | Three context modes: **Compact** (all your prompts, trimmed older answers, the latest answer and the latest version of each code file), **Full**, or **Recent N turns**. Shows a token estimate. You can edit the prompt before sending. The prompt is also copied to your clipboard as a fallback. |
 | ZIP bundle | `conversation.md`, `conversation.html` (offline, no scripts, prints to PDF), `sources.md`, `code/…`, `handoff-prompt.txt`. |
 | Safety | Every exporter renders from one internal block tree, and no HTML from the site is ever copied. All chat text and code is escaped, so preview pages make **zero external network requests**. |
@@ -53,7 +53,7 @@ Each site has its own list of selectors (`data-testid`, ARIA roles, semantic tag
 1. Extract the zip.
 2. Open `chrome://extensions` and switch on **Developer mode** (top right).
 3. Click **Load unpacked** and pick the **`ext`** folder (the one with `manifest.json`).
-4. Pin Baton, open a chat on any supported site, and click the icon. If the chat tab was already open before you installed Baton, reload it once.
+4. Pin TagTeam, open a chat on any supported site, and click the icon. If the chat tab was already open before you installed TagTeam, reload it once.
 
 The icons are already in `ext/icons`. To regenerate them, open `ext/shared/logo.svg` in Chrome, take a screenshot at 128 px, and save it as 16/32/48/128 px PNGs. Any image tool works.
 
@@ -61,7 +61,7 @@ To publish, upload `baton-extension-v1.0.0.zip`, which has `manifest.json` at th
 
 ## Permissions
 
-`activeTab`, `scripting`, `storage`, `clipboardWrite`, plus host access to the supported AI sites only. Host access is needed so Baton can read the open chat and fill the message box in the new chat when you hand off.
+`activeTab`, `scripting`, `storage`, `clipboardWrite`, plus host access to the supported AI sites only. Host access is needed so TagTeam can read the open chat and fill the message box in the new chat when you hand off.
 
 ## Project layout
 
@@ -110,7 +110,7 @@ Run the tests with `npm install jsdom@24 && node tests/run.js`. For the browser 
 | Handoff opens a new chat and fills the box without sending | ✅ (textarea composer, in Chrome) |
 | Total | **27/27 automated tests + Chrome runs passing** |
 
-**Long chats.** Signed-in ChatGPT keeps only the 2–3 turns near your scroll position on the page and loads older turns in batches when you reach the top. To read the whole chat, Baton scrolls to the top until no more older turns load, then jumps through the chat collecting each turn once (matched up by message id), and returns you to where you were. The popup shows a live “Reading the whole chat: N messages so far” count. The read keeps going if you close the popup, and the result is reused until the chat changes. Checked on a real signed-in chat of 72 turns (144 messages): every turn found. `tests/e2e-virtual.js` checks this against a page that behaves the same way (80/80 messages, in order, reading position kept).
+**Long chats.** Signed-in ChatGPT keeps only the 2–3 turns near your scroll position on the page and loads older turns in batches when you reach the top. To read the whole chat, TagTeam scrolls to the top until no more older turns load, then jumps through the chat collecting each turn once (matched up by message id), and returns you to where you were. The popup shows a live “Reading the whole chat: N messages so far” count. The read keeps going if you close the popup, and the result is reused until the chat changes. Checked on a real signed-in chat of 72 turns (144 messages): every turn found. `tests/e2e-virtual.js` checks this against a page that behaves the same way (80/80 messages, in order, reading position kept).
 
 **Live sites, checked 4 Dec 2026 in a real browser (signed out):**
 
