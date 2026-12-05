@@ -1,5 +1,5 @@
 /*
- * TagTeam — tiny dependency-free ZIP writer (STORE method, UTF-8 names).
+ * ChatShift — tiny dependency-free ZIP writer (STORE method, UTF-8 names).
  * Enough for text exports and code files; output opens in every unzip tool.
  */
 (function (root) {

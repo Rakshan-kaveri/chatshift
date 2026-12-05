@@ -1,5 +1,5 @@
 /*
- * TagTeam — DOM capture engine.
+ * ChatShift — DOM capture engine.
  * Turns the visible conversation into a small, safe block tree (no HTML is
  * kept). Every exporter, the preview and the handoff prompt render from this
  * same tree, so what you preview is exactly what you export.

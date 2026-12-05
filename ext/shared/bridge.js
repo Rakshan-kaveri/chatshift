@@ -1,5 +1,5 @@
 /*
- * TagTeam — helpers shared by the popup, review tab and print preview.
+ * ChatShift — helpers shared by the popup, review tab and print preview.
  */
 (function (root) {
   'use strict';

@@ -8,7 +8,7 @@
   const id = decodeURIComponent(location.hash.slice(1));
   const payload = id ? await B.unstash(id) : null;
   if (!payload) {
-    docEl.textContent = 'This preview has expired. Open TagTeam on the chat again.';
+    docEl.textContent = 'This preview has expired. Open ChatShift on the chat again.';
     return;
   }
   const s = Object.assign({}, B.DEFAULTS, payload.settings || {});

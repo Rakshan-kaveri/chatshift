@@ -119,7 +119,7 @@
 
   /* ---------------- capture ---------------- */
 
-  // Live progress while TagTeam scrolls through a long chat.
+  // Live progress while ChatShift scrolls through a long chat.
   chrome.runtime.onMessage.addListener(msg => {
     if (!msg || msg.type !== 'baton:progress' || !state.busy) return;
     $('load-bar').style.width = Math.max(3, msg.pct) + '%';
@@ -145,7 +145,7 @@
   function friendlyError(e) {
     const m = String(e && e.message || e);
     if (/Cannot access|chrome:\/\//i.test(m)) return 'Chrome doesn’t let extensions read this page.';
-    if (/Receiving end does not exist|Could not establish/i.test(m)) return 'Reload the chat tab, then open TagTeam again.';
+    if (/Receiving end does not exist|Could not establish/i.test(m)) return 'Reload the chat tab, then open ChatShift again.';
     return m;
   }
 

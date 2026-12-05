@@ -8,7 +8,7 @@
   const id = decodeURIComponent(location.hash.slice(1));
   const payload = id ? await B.unstash(id) : null;
   if (!payload) {
-    document.body.textContent = 'This review has expired. Open TagTeam on the chat again.';
+    document.body.textContent = 'This review has expired. Open ChatShift on the chat again.';
     return;
   }
 
@@ -300,7 +300,7 @@
   /* ---------------- rescan ---------------- */
 
   async function rescan(loadEarlier) {
-    if (st.tabId == null) { B.toast('Original tab is gone. Open TagTeam there again.', 'err'); return; }
+    if (st.tabId == null) { B.toast('Original tab is gone. Open ChatShift there again.', 'err'); return; }
     B.toast(loadEarlier ? 'Loading earlier messages… keep the chat tab open' : 'Rescanning…');
     try {
       const cap = await B.captureTab(st.tabId, { loadEarlier });
@@ -378,7 +378,7 @@
   $('src-badge').textContent = (P ? P.name : st.capture.platformName);
   if (P) { $('src-badge').style.borderColor = P.color; }
   $('title').value = st.capture.title;
-  document.title = 'TagTeam · ' + st.capture.title;
+  document.title = 'ChatShift · ' + st.capture.title;
   fillTargets();
   renderRules();
   renderList();

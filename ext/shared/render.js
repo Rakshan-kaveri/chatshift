@@ -1,5 +1,5 @@
 /*
- * TagTeam — renderers. Everything renders from the same block tree produced by
+ * ChatShift — renderers. Everything renders from the same block tree produced by
  * extract.js, so Markdown, PDF preview, Notion copy, ZIP and the handoff
  * prompt always agree. HTML output escapes every value: chat text and code
  * are inert, and nothing here loads a remote resource.

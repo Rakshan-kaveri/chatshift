@@ -1,5 +1,5 @@
 /*
- * TagTeam — platform definitions.
+ * ChatShift — platform definitions.
  * Each platform lists several selector fallbacks (data-testid, ARIA, semantic
  * tags, structural hints) so one CSS rename on a site does not break capture.
  * Loaded as a classic script in content scripts and extension pages.
